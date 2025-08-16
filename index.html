@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- FAVICON: I've replaced the original PNG link with an embedded SVG favicon that matches your site's style. -->
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%238e44ad'/%3E%3Cstop offset='100%25' style='stop-color:%233498db'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='20' fill='%23161c29'/%3E%3Cpath d='M75 50 L35 75 L35 25 Z' fill='url(%23a)'/%3E%3C/svg%3E">
+    <title>YouTube Link Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8e44ad;
+            --secondary-color: #3498db;
+            --text-color: #f0f2f5;
+            --container-bg: rgba(22, 28, 41, 0.5);
+            /* Semi-transparent for glass effect */
+            --input-bg: rgba(0, 0, 0, 0.2);
+            --input-border: rgba(255, 255, 255, 0.2);
+            --input-focus-border: var(--secondary-color);
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --copy-bg: #27ae60;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #0F2027;
+            /* fallback for old browsers */
+            background: -webkit-linear-gradient(to right, #2C5364, #203A43, #0F2027);
+            /* Chrome 10-25, Safari 5.1-6 */
+            background: linear-gradient(to right, #2C5364, #203A43, #0F2027);
+            /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: var(--container-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            /* For Safari */
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 90%;
+            max-width: 500px;
+            transition: all 0.3s ease;
+        }
+
+        h2 {
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            /* Responsive font size */
+            color: #fff;
+        }
+
+        .input-group {
+            /* This can be removed or simplified if no other labels exist */
+            margin-bottom: 25px;
+            /* Added a bit more space below the textarea */
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--input-border);
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            background-size: 200% auto;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .generate-button {
+            background-image: linear-gradient(to right, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+
+        .generate-button:hover {
+            background-position: right center;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            word-break: break-all;
+            text-align: center;
+            min-height: 50px;
+            /* Reserve space */
+            transition: all 0.3s ease;
+        }
+
+        #result:not(:empty) {
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        #result a {
+            color: var(--success-color);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        #result strong {
+            color: #fff;
+        }
+
+        #result a:hover {
+            text-decoration: underline;
+            color: #58d68d;
+        }
+
+        .copy-button {
+            background-color: var(--copy-bg);
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            width: auto;
+            border-radius: 5px;
+        }
+
+        .copy-button:hover {
+            background-color: #2ecc71;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>YouTube Link Generator</h2>
+
+        <div class="input-group">
+            <!-- The label has been removed for a cleaner look -->
+            <textarea id="videoUrl" rows="4"
+                placeholder="To set a start and end time, paste two links on separate lines."></textarea>
+        </div>
+
+        <!-- The Start and End time inputs are hidden, but still used by the script -->
+        <div hidden>
+            <input type="number" id="startTime">
+            <input type="number" id="endTime">
+        </div>
+
+        <button onclick="generateLink()" class="generate-button">Generate Link</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        /**
+         * Extracts the YouTube video ID from various URL formats.
+         */
+        function extractVideoId(url) {
+            if (!url) return null;
+            const match = url.match(/(?:youtu\.be\/|v=)([^&?/]+)/);
+            return match ? match[1] : null;
+        }
+
+        /**
+         * Extracts the timestamp from a URL.
+         */
+        function extractTime(url) {
+            if (!url) return null;
+            const timeMatch = url.match(/[?&]t=(\d+)/);
+            return timeMatch ? parseInt(timeMatch[1], 10) : null;
+        }
+
+
+        /**
+         * Generates the YouTube embed link and displays it with a copy button.
+         */
+        function generateLink() {
+            const urlValue = document.getElementById('videoUrl').value;
+            const firstUrl = urlValue.split('\n')[0].trim();
+            const videoId = extractVideoId(firstUrl);
+
+            const start = document.getElementById('startTime').value;
+            const end = document.getElementById('endTime').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!videoId || start === '' || end === '') {
+                resultDiv.style.color = 'var(--error-color)';
+                resultDiv.innerText = "⚠️ Please paste valid YouTube URL(s).";
+                return;
+            }
+
+            resultDiv.style.color = 'var(--text-color)';
+            const embedLink = `https://www.youtube.com/embed/${videoId}?start=${start}&end=${end}&autoplay=1`;
+            resultDiv.innerHTML = `✅ <strong>Embed Link:</strong><br><a href="${embedLink}" target="_blank">${embedLink}</a> <button onclick="copyLink(this, '${embedLink}')" class="copy-button">Copy</button>`;
+        }
+
+        /**
+         * Copies the generated link to the clipboard and provides visual feedback.
+         */
+        function copyLink(button, linkToCopy) {
+            const tempInput = document.createElement('input');
+            document.body.appendChild(tempInput);
+            tempInput.value = linkToCopy;
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            button.innerText = 'Copied!';
+            setTimeout(() => {
+                button.innerText = 'Copy';
+            }, 2000);
+        }
+
+        /**
+         * Resets all input fields and the result area.
+         */
+        function resetForm() {
+            document.getElementById('videoUrl').value = '';
+            document.getElementById('startTime').value = '';
+            document.getElementById('endTime').value = '';
+            document.getElementById('result').innerHTML = '';
+            document.getElementById('result').style.color = 'var(--text-color)';
+        }
+
+        /**
+         * Main script that runs on page load.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const videoUrlInput = document.getElementById('videoUrl');
+            const startTimeInput = document.getElementById('startTime');
+            const endTimeInput = document.getElementById('endTime');
+
+            videoUrlInput.addEventListener('input', () => {
+                const lines = videoUrlInput.value.trim().split('\n').filter(line => line.trim() !== ''); // Ignore empty lines
+                const url1 = lines[0];
+                const url2 = lines[1];
+
+                // Try the two-link logic first
+                const videoId1 = extractVideoId(url1);
+                const videoId2 = extractVideoId(url2);
+                const time1 = extractTime(url1);
+                const time2 = extractTime(url2);
+
+                if (videoId1 && videoId1 === videoId2 && time1 !== null && time2 !== null) {
+                    // Success with two links!
+                    startTimeInput.value = Math.min(time1, time2);
+                    endTimeInput.value = Math.max(time1, time2);
+                    return; // Stop here
+                }
+
+                // Fallback to one-link logic
+                const singleTime = extractTime(url1);
+                if (singleTime !== null) {
+                    startTimeInput.value = singleTime;
+                    endTimeInput.value = singleTime + 60;
+                } else {
+                    // No valid links or timestamps found, clear fields
+                    startTimeInput.value = '';
+                    endTimeInput.value = '';
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    resetForm();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
